@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'onlinecourse:index' %}">Online Course Platform</a>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <h1 class="card-title fw-bold">{{ course.name }}</h1>
+                <p class="lead text-secondary">{{ course.description }}</p>
+            </div>
+        </div>
+
+        <!-- Lessons Section -->
+        <h2 class="mb-3">Lessons</h2>
+        <div class="accordion mb-5" id="lessonsAccordion">
+            {% for lesson in course.lesson_set.all %}
+            <div class="accordion-item shadow-sm border-0 mb-2">
+                <h2 class="accordion-header" id="heading{{ lesson.id }}">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ lesson.id }}">
+                        Lesson {{ lesson.order }}: {{ lesson.title }}
+                    </button>
+                </h2>
+                <div id="collapse{{ lesson.id }}" class="accordion-collapse collapse" data-bs-parent="#lessonsAccordion">
+                    <div class="accordion-body">
+                        {{ lesson.content|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="alert alert-secondary">No lessons available for this course yet.</div>
+            {% endfor %}
+        </div>
+
+        <!-- Exam / Questions Section -->
+        {% if course.question_set.all %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white fw-bold py-3">
+                <h4 class="mb-0">Course Examination</h4>
+            </div>
+            <div class="card-body p-4">
+                <form action="{% url 'onlinecourse:submit' course.id %}" method="post">
+                    {% csrf_token %}
+                    {% for question in course.question_set.all %}
+                    <div class="card mb-3 border">
+                        <div class="card-header bg-light fw-bold">
+                            Question {{ forloop.counter }}: {{ question.question_text }}
+                            <span class="badge bg-secondary float-end">{{ question.grade }} pt(s)</span>
+                        </div>
+                        <div class="card-body">
+                            {% for choice in question.choice_set.all %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="choice_{{ choice.id }}" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                                <label class="form-check-label" for="choice_{{ choice.id }}">
+                                    {{ choice.choice_text }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Submit Exam</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

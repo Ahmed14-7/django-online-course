@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Result - {{ course.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'onlinecourse:index' %}">Online Course Platform</a>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <!-- Results Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 text-center">
+                <h1 class="card-title fw-bold">Exam Results for {{ course.name }}</h1>
+                <hr class="my-4">
+                <div class="row align-items-center">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <h3 class="text-secondary">Your Score</h3>
+                        <p class="display-3 fw-bold {% if grade >= 80 %}text-success{% elif grade >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ grade }}%
+                        </p>
+                        <p class="lead">Earned <strong>{{ total_score }}</strong> out of <strong>{{ total_grade }}</strong> points</p>
+                    </div>
+                    <div class="col-md-6">
+                        {% if grade >= 80 %}
+                            <div class="alert alert-success py-4">
+                                <h4 class="alert-heading fw-bold">Congratulations!</h4>
+                                <p class="mb-0">You passed the exam with flying colors!</p>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger py-4">
+                                <h4 class="alert-heading fw-bold">Exam Not Passed</h4>
+                                <p class="mb-0">Please review the course material and try again.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Questions Breakdown -->
+        <h2 class="mb-3">Detailed Examination Review</h2>
+        {% for question in course.question_set.all %}
+        <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center py-3">
+                <span>Question {{ forloop.counter }}: {{ question.question_text }}</span>
+                <span class="badge bg-secondary">{{ question.grade }} pt(s)</span>
+            </div>
+            <div class="card-body">
+                {% for choice in question.choice_set.all %}
+                <div class="p-2 mb-2 rounded border {% if choice.id in selected_ids and choice.is_correct %}bg-success-subtle border-success text-success-emphasis{% elif choice.id in selected_ids and not choice.is_correct %}bg-danger-subtle border-danger text-danger-emphasis{% elif choice.is_correct %}bg-warning-subtle border-warning text-warning-emphasis{% else %}bg-light text-secondary{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ choice.choice_text }}</strong>
+                        </div>
+                        <div>
+                            {% if choice.id in selected_ids and choice.is_correct %}
+                                <span class="badge bg-success">Correct Selection ✓</span>
+                            {% elif choice.id in selected_ids and not choice.is_correct %}
+                                <span class="badge bg-danger">Incorrect Selection ✗</span>
+                            {% elif choice.is_correct %}
+                                <span class="badge bg-warning text-dark">Correct Answer (Not Selected)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="mt-4 text-center">
+            <a href="{% url 'onlinecourse:course_details' course.id %}" class="btn btn-primary btn-lg me-2">Back to Course</a>
+            <a href="{% url 'onlinecourse:index' %}" class="btn btn-outline-secondary btn-lg">Back to All Courses</a>
+        </div>
+    </div>
+</body>
+</html>
