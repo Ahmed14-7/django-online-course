@@ -17,27 +17,36 @@
         <!-- Results Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body p-4 text-center">
-                <h1 class="card-title fw-bold">Exam Results for {{ course.name }}</h1>
-                <hr class="my-4">
-                <div class="row align-items-center">
-                    <div class="col-md-6 mb-3 mb-md-0">
-                        <h3 class="text-secondary">Your Score</h3>
-                        <p class="display-3 fw-bold {% if grade >= 80 %}text-success{% elif grade >= 50 %}text-warning{% else %}text-danger{% endif %}">
-                            {{ grade }}%
-                        </p>
-                        <p class="lead">Earned <strong>{{ total_score }}</strong> out of <strong>{{ total_grade }}</strong> points</p>
+                <h2 class="card-title fw-bold mb-3">Exam Results for {{ course.name }}</h2>
+                
+                {% if grade >= 50 %}
+                    <div class="alert alert-success py-4 my-3 shadow-sm border-success">
+                        <h2 class="alert-heading fw-bold text-success mb-2">Congratulations{% if user.is_authenticated and user.first_name %}, {{ user.first_name }}{% endif %}!</h2>
+                        <h4 class="mb-0">You passed the exam with a score of <span class="badge bg-success fs-4">{{ total_score }} / {{ total_grade }}</span> ({{ grade }}%)</h4>
                     </div>
-                    <div class="col-md-6">
-                        {% if grade >= 80 %}
-                            <div class="alert alert-success py-4">
-                                <h4 class="alert-heading fw-bold">Congratulations!</h4>
-                                <p class="mb-0">You passed the exam with flying colors!</p>
-                            </div>
+                {% else %}
+                    <div class="alert alert-danger py-4 my-3 shadow-sm border-danger">
+                        <h2 class="alert-heading fw-bold text-danger mb-2">Exam Not Passed</h2>
+                        <h4 class="mb-0">Your score: <span class="badge bg-danger fs-4">{{ total_score }} / {{ total_grade }}</span> ({{ grade }}%)</h4>
+                        <p class="mt-2 mb-0">Please review the course materials and try again.</p>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-center gap-4 mt-3">
+                    <div>
+                        <span class="text-muted d-block">Total Score</span>
+                        <strong class="fs-4">{{ total_score }} / {{ total_grade }}</strong>
+                    </div>
+                    <div class="border-start ps-4">
+                        <span class="text-muted d-block">Percentage</span>
+                        <strong class="fs-4">{{ grade }}%</strong>
+                    </div>
+                    <div class="border-start ps-4">
+                        <span class="text-muted d-block">Status</span>
+                        {% if grade >= 50 %}
+                            <span class="badge bg-success fs-6">PASSED</span>
                         {% else %}
-                            <div class="alert alert-danger py-4">
-                                <h4 class="alert-heading fw-bold">Exam Not Passed</h4>
-                                <p class="mb-0">Please review the course material and try again.</p>
-                            </div>
+                            <span class="badge bg-danger fs-6">FAILED</span>
                         {% endif %}
                     </div>
                 </div>
@@ -45,27 +54,27 @@
         </div>
 
         <!-- Detailed Questions Breakdown -->
-        <h2 class="mb-3">Detailed Examination Review</h2>
+        <h3 class="mb-3 fw-bold">Exam Results Review</h3>
         {% for question in course.question_set.all %}
         <div class="card mb-3 border-0 shadow-sm">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center py-3">
+            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center py-3">
                 <span>Question {{ forloop.counter }}: {{ question.question_text }}</span>
-                <span class="badge bg-secondary">{{ question.grade }} pt(s)</span>
+                <span class="badge bg-light text-dark fs-6">{{ question.grade }} point(s)</span>
             </div>
             <div class="card-body">
                 {% for choice in question.choice_set.all %}
-                <div class="p-2 mb-2 rounded border {% if choice.id in selected_ids and choice.is_correct %}bg-success-subtle border-success text-success-emphasis{% elif choice.id in selected_ids and not choice.is_correct %}bg-danger-subtle border-danger text-danger-emphasis{% elif choice.is_correct %}bg-warning-subtle border-warning text-warning-emphasis{% else %}bg-light text-secondary{% endif %}">
+                <div class="p-3 mb-2 rounded border {% if choice.id in selected_ids and choice.is_correct %}bg-success-subtle border-success text-success-emphasis{% elif choice.id in selected_ids and not choice.is_correct %}bg-danger-subtle border-danger text-danger-emphasis{% elif choice.is_correct %}bg-warning-subtle border-warning text-warning-emphasis{% else %}bg-light text-secondary{% endif %}">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <strong>{{ choice.choice_text }}</strong>
+                            <span class="fw-semibold">{{ choice.choice_text }}</span>
                         </div>
                         <div>
                             {% if choice.id in selected_ids and choice.is_correct %}
-                                <span class="badge bg-success">Correct Selection ✓</span>
+                                <span class="badge bg-success fs-6">✓ Correct Choice</span>
                             {% elif choice.id in selected_ids and not choice.is_correct %}
-                                <span class="badge bg-danger">Incorrect Selection ✗</span>
+                                <span class="badge bg-danger fs-6">✗ Incorrect Choice</span>
                             {% elif choice.is_correct %}
-                                <span class="badge bg-warning text-dark">Correct Answer (Not Selected)</span>
+                                <span class="badge bg-warning text-dark fs-6">Correct Answer</span>
                             {% endif %}
                         </div>
                     </div>
